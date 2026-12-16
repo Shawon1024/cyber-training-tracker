@@ -305,32 +305,6 @@ function isReportDate(
   );
 }
 
-function ShieldMark() {
-  return (
-    <svg
-      viewBox="0 0 48 48"
-      className="h-9 w-9"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M24 4 40 10v11c0 10.6-6.5 18.1-16 23C14.5 39.1 8 31.6 8 21V10l16-6Z"
-        fill="rgba(49,233,129,0.12)"
-        stroke="#31e981"
-        strokeWidth="2"
-      />
-
-      <path
-        d="m16.5 24 5 5 10-11"
-        stroke="#91f5ba"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function ExternalArrow() {
   return (
     <svg
@@ -389,7 +363,6 @@ export default function Dashboard({
             className="group inline-flex items-center gap-3"
             aria-label="Visit Meet Shawon portfolio"
           >
-            <ShieldMark />
 
             <Image
               src="/logo.png"
