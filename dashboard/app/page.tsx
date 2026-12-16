@@ -1,34 +1,61 @@
-import { Suspense } from "react";
+import {
+  Suspense,
+} from "react";
 import mysql, {
   type Pool,
   type RowDataPacket,
 } from "mysql2/promise";
-
+import Image from "next/image";
 import DashboardResults, {
   type Award,
   type Requirement,
 } from "./dashboard-results";
 
-const defaultReportDate = "2026-12-08";
+const defaultReportDate =
+  "2026-12-08";
 
-type SearchParams = Promise<
-  Record<string, string | string[] | undefined>
->;
+type SearchParams =
+  Promise<
+    Record<
+      string,
+      string | string[] | undefined
+    >
+  >;
 
-interface RequirementRow extends RowDataPacket {
-  staff_id: number;
-  full_name: string;
-  qualification_id: number;
-  qualification_name: string;
-  qualification_status: Requirement["status"];
+interface RequirementRow
+  extends RowDataPacket {
+  staff_id:
+    number;
+
+  full_name:
+    string;
+
+  qualification_id:
+    number;
+
+  qualification_name:
+    string;
+
+  qualification_status:
+    Requirement["status"];
 }
 
-interface CredentialRow extends RowDataPacket {
-  staff_id: number;
-  qualification_id: number;
-  credential_id: number;
-  issued_on: string;
-  expires_on: string | null;
+interface CredentialRow
+  extends RowDataPacket {
+  staff_id:
+    number;
+
+  qualification_id:
+    number;
+
+  credential_id:
+    number;
+
+  issued_on:
+    string;
+
+  expires_on:
+    string | null;
 }
 
 const reportSql = `
@@ -109,17 +136,22 @@ const credentialHistorySql = `
       ec.credential_id DESC
 `;
 
-const reportDateFormatter = new Intl.DateTimeFormat(
-  "en-GB",
-  {
-    dateStyle: "long",
-    timeZone: "UTC",
-  },
-);
+const reportDateFormatter =
+  new Intl.DateTimeFormat(
+    "en-GB",
+    {
+      dateStyle:
+        "long",
+
+      timeZone:
+        "UTC",
+    },
+  );
 
 const globalForDatabase =
   globalThis as typeof globalThis & {
-    cyberTrainingTrackerPool?: Pool;
+    cyberTrainingTrackerPool?:
+      Pool;
   };
 
 function getDatabasePool() {
@@ -153,14 +185,17 @@ function getDatabasePool() {
     );
   }
 
-  const port = Number.parseInt(
-    process.env.DB_PORT ??
-      "3306",
-    10,
-  );
+  const port =
+    Number.parseInt(
+      process.env.DB_PORT ??
+        "3306",
+      10,
+    );
 
   if (
-    !Number.isInteger(port) ||
+    !Number.isInteger(
+      port,
+    ) ||
     port < 1 ||
     port > 65535
   ) {
@@ -190,15 +225,16 @@ function getDatabasePool() {
       database:
         process.env.DB_NAME,
 
-      ssl: tlsEnabled
-        ? {
-            minVersion:
-              "TLSv1.2",
+      ssl:
+        tlsEnabled
+          ? {
+              minVersion:
+                "TLSv1.2",
 
-            rejectUnauthorized:
-              true,
-          }
-        : undefined,
+              rejectUnauthorized:
+                true,
+            }
+          : undefined,
 
       waitForConnections:
         true,
@@ -262,63 +298,306 @@ function isReportDate(
     ) &&
     date
       .toISOString()
-      .slice(0, 10) ===
-      value
+      .slice(
+        0,
+        10,
+      ) === value
+  );
+}
+
+function ShieldMark() {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      className="h-9 w-9"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M24 4 40 10v11c0 10.6-6.5 18.1-16 23C14.5 39.1 8 31.6 8 21V10l16-6Z"
+        fill="rgba(49,233,129,0.12)"
+        stroke="#31e981"
+        strokeWidth="2"
+      />
+
+      <path
+        d="m16.5 24 5 5 10-11"
+        stroke="#91f5ba"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ExternalArrow() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      className="h-4 w-4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      aria-hidden="true"
+    >
+      <path
+        d="M7 5h8v8M15 5 5 15"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function DatabaseIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      aria-hidden="true"
+    >
+      <ellipse
+        cx="12"
+        cy="5"
+        rx="8"
+        ry="3"
+      />
+
+      <path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+
+      <path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" />
+    </svg>
   );
 }
 
 export default function Dashboard({
   searchParams,
 }: {
-  searchParams: SearchParams;
+  searchParams:
+    SearchParams;
 }) {
   return (
-    <main className="min-h-screen bg-slate-950 px-6 py-12 text-slate-100">
-      <div className="mx-auto max-w-5xl">
-        <h1 className="text-3xl font-semibold">
-          Cybersecurity Training
-          Tracker
-        </h1>
+    <div className="min-h-screen overflow-hidden">
+      <header className="border-b border-white/10 bg-[#031a16]/80 backdrop-blur-xl">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-5 px-6 py-4 lg:px-8">
+          <a
+            href="https://meetshawon.com"
+            className="group inline-flex items-center gap-3"
+            aria-label="Visit Meet Shawon portfolio"
+          >
+            <ShieldMark />
 
-        <Suspense
-          fallback={
-            <p
-              role="status"
-              className="mt-8 text-slate-400"
-            >
-              Loading training
-              report…
-            </p>
-          }
-        >
-          <DashboardReport
-            searchParams={
-              searchParams
-            }
+            <Image
+              src="/logo.png"
+              alt="Meet Shawon"
+              width={190}
+              height={60}
+              priority
+              className="h-11 w-auto object-contain sm:h-12"
+            />
+
+            <span className="hidden border-l border-white/10 pl-3 sm:block">
+              <span className="block text-xs font-semibold uppercase tracking-[0.18em] text-green-300">
+                Interactive Lab
+              </span>
+
+              <span className="mt-1 block text-xs text-gray-500">
+                Cybersecurity project demo
+              </span>
+            </span>
+          </a>
+
+          <a
+            href="https://meetshawon.com/projects"
+            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-gray-300 transition hover:border-green-400/30 hover:bg-green-400/10 hover:text-green-200"
+          >
+            View portfolio
+
+            <ExternalArrow />
+          </a>
+        </div>
+      </header>
+
+      <main>
+        <section className="relative px-6 pb-14 pt-16 lg:px-8 lg:pb-20 lg:pt-24">
+          <div
+            className="pointer-events-none absolute left-1/2 top-8 h-72 w-72 -translate-x-1/2 rounded-full bg-green-400/10 blur-3xl"
+            aria-hidden="true"
           />
-        </Suspense>
-      </div>
-    </main>
+
+          <div className="relative mx-auto grid w-full max-w-7xl gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-green-400/20 bg-green-400/[0.08] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-green-300">
+                <span className="h-2 w-2 rounded-full bg-green-400 shadow-[0_0_14px_rgba(49,233,129,0.8)]" />
+
+                Live portfolio demonstration
+              </div>
+
+              <h1 className="mt-7 max-w-4xl text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
+                Cybersecurity Training
+                and Certification{" "}
+                <span className="text-green-300">
+                  Tracker
+                </span>
+              </h1>
+
+              <p className="mt-6 max-w-3xl text-lg leading-8 text-gray-300">
+                A server-rendered compliance dashboard showing which
+                qualifications employees require, which credentials they have
+                earned, and which requirements are current, expiring, expired,
+                or missing.
+              </p>
+
+              <div className="mt-8 flex flex-wrap gap-2.5">
+                {[
+                  "Next.js",
+                  "TypeScript",
+                  "MySQL",
+                  "TiDB Cloud",
+                  "Vercel",
+                  "Parameterized SQL",
+                ].map(
+                  (
+                    technology,
+                  ) => (
+                    <span
+                      key={
+                        technology
+                      }
+                      className="rounded-full border border-white/10 bg-white/[0.035] px-3 py-1.5 text-sm text-gray-300"
+                    >
+                      {
+                        technology
+                      }
+                    </span>
+                  ),
+                )}
+              </div>
+            </div>
+
+            <aside className="rounded-3xl border border-white/10 bg-white/[0.045] p-6 shadow-2xl shadow-black/20 backdrop-blur-md">
+              <div className="flex items-center gap-3 text-cyan-300">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-400/10">
+                  <DatabaseIcon />
+                </span>
+
+                <p className="text-sm font-semibold uppercase tracking-[0.18em]">
+                  Demo dataset
+                </p>
+              </div>
+
+              <dl className="mt-6 grid grid-cols-2 gap-4">
+                <div className="rounded-2xl border border-white/10 bg-black/10 p-4">
+                  <dt className="text-sm text-gray-400">
+                    Employees
+                  </dt>
+
+                  <dd className="mt-1 text-2xl font-semibold text-white">
+                    7
+                  </dd>
+                </div>
+
+                <div className="rounded-2xl border border-white/10 bg-black/10 p-4">
+                  <dt className="text-sm text-gray-400">
+                    Requirements
+                  </dt>
+
+                  <dd className="mt-1 text-2xl font-semibold text-white">
+                    10
+                  </dd>
+                </div>
+              </dl>
+
+              <p className="mt-5 text-sm leading-6 text-gray-400">
+                All people, roles, qualifications, and credential records in
+                this demonstration are fictional.
+              </p>
+            </aside>
+          </div>
+        </section>
+
+        <section
+          id="dashboard"
+          className="border-y border-white/10 bg-black/10 px-6 py-14 lg:px-8 lg:py-20"
+        >
+          <div className="mx-auto w-full max-w-7xl">
+            <Suspense
+              fallback={
+                <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-8">
+                  <p
+                    role="status"
+                    className="text-gray-400"
+                  >
+                    Loading training report…
+                  </p>
+                </div>
+              }
+            >
+              <DashboardReport
+                searchParams={
+                  searchParams
+                }
+              />
+            </Suspense>
+          </div>
+        </section>
+      </main>
+
+      <footer className="px-6 py-8 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 text-sm text-gray-500 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            Built by Md Samsudduha Shawon as a portfolio demonstration.
+          </p>
+
+          <div className="flex flex-wrap gap-5">
+            <a
+              href="https://meetshawon.com"
+              className="transition hover:text-green-300"
+            >
+              Portfolio
+            </a>
+
+            <a
+              href="https://github.com/Shawon1024/cyber-training-tracker"
+              className="inline-flex items-center gap-1.5 transition hover:text-green-300"
+            >
+              Source code
+
+              <ExternalArrow />
+            </a>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }
 
 async function DashboardReport({
   searchParams,
 }: {
-  searchParams: SearchParams;
+  searchParams:
+    SearchParams;
 }) {
   const {
     date,
   } = await searchParams;
 
   const reportDate =
-    isReportDate(date)
+    isReportDate(
+      date,
+    )
       ? date
       : defaultReportDate;
 
   const invalidDate =
     date !== undefined &&
-    !isReportDate(date);
+    !isReportDate(
+      date,
+    );
 
   const formattedDate =
     reportDateFormatter.format(
@@ -331,23 +610,32 @@ async function DashboardReport({
     getDatabasePool();
 
   const [
-    [requirements],
-    [credentials],
-  ] = await Promise.all([
-    database.execute<
-      RequirementRow[]
-    >(
-      reportSql,
-      [reportDate],
-    ),
+    [
+      requirements,
+    ],
+    [
+      credentials,
+    ],
+  ] =
+    await Promise.all([
+      database.execute<
+        RequirementRow[]
+      >(
+        reportSql,
+        [
+          reportDate,
+        ],
+      ),
 
-    database.execute<
-      CredentialRow[]
-    >(
-      credentialHistorySql,
-      [reportDate],
-    ),
-  ]);
+      database.execute<
+        CredentialRow[]
+      >(
+        credentialHistorySql,
+        [
+          reportDate,
+        ],
+      ),
+    ]);
 
   const awardsByRequirement =
     new Map<
@@ -388,7 +676,9 @@ async function DashboardReport({
   const rows:
     Requirement[] =
     requirements.map(
-      (row) => {
+      (
+        row,
+      ) => {
         const key =
           `${row.staff_id}-${row.qualification_id}`;
 
@@ -417,53 +707,76 @@ async function DashboardReport({
 
   return (
     <>
-      <p className="mt-2 text-slate-400">
-        Demo report ·{" "}
-        {formattedDate}
-      </p>
+      <div className="rounded-3xl border border-white/10 bg-white/[0.045] p-6 shadow-2xl shadow-black/20 backdrop-blur-md md:p-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-green-400">
+              Interactive SQL report
+            </p>
 
-      <form
-        method="get"
-        className="mt-6 flex flex-wrap items-end gap-3"
-      >
-        <label className="block text-sm text-slate-300">
-          Reporting date
+            <h2 className="mt-3 text-2xl font-semibold text-white sm:text-3xl">
+              Qualification status overview
+            </h2>
 
-          <input
-            type="date"
-            name="date"
-            defaultValue={
-              reportDate
-            }
-            min="1000-01-01"
-            max="9999-12-31"
-            required
-            className="mt-1 block rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-slate-100 [color-scheme:dark]"
-          />
-        </label>
+            <p className="mt-3 max-w-2xl leading-7 text-gray-400">
+              Reporting position as of{" "}
+              <span className="font-medium text-gray-200">
+                {
+                  formattedDate
+                }
+              </span>
+              . Select another date to rerun the parameterized compliance
+              report.
+            </p>
+          </div>
 
-        <button
-          type="submit"
-          className="rounded-lg bg-sky-300 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-sky-200"
-        >
-          Run report
-        </button>
-      </form>
+          <form
+            method="get"
+            className="flex flex-col gap-3 sm:flex-row sm:items-end"
+          >
+            <label className="block text-sm font-medium text-gray-300">
+              Reporting date
 
-      {invalidDate && (
-        <p
-          role="status"
-          className="mt-2 text-sm text-amber-300"
-        >
-          The URL date was
-          invalid. Showing the
-          default report for{" "}
-          {formattedDate}.
-        </p>
-      )}
+              <input
+                type="date"
+                name="date"
+                defaultValue={
+                  reportDate
+                }
+                min="1000-01-01"
+                max="9999-12-31"
+                required
+                className="mt-2 block w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-white [color-scheme:dark] transition focus:border-green-400/60 focus:outline-none sm:w-auto"
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-green-400 px-5 py-3 text-sm font-semibold text-[#032018] transition hover:bg-green-300"
+            >
+              Run report
+            </button>
+          </form>
+        </div>
+
+        {invalidDate && (
+          <p
+            role="status"
+            className="mt-5 rounded-xl border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-sm text-amber-200"
+          >
+            The URL date was invalid. The default report for{" "}
+            {
+              formattedDate
+            }{" "}
+            is shown instead.
+          </p>
+        )}
+      </div>
 
       <DashboardResults
-        rows={rows}
+        rows={
+          rows
+        }
       />
     </>
   );
