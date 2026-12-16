@@ -102,15 +102,6 @@ export const metadata:
     description:
       "Explore an interactive cybersecurity qualification compliance dashboard built with Next.js, TypeScript, MySQL, and parameterised SQL reporting.",
   },
-
-  icons: {
-    icon: [
-      {
-        url:
-          "/icon.svg",
-      },
-    ],
-  },
 };
 
 export default function RootLayout({
